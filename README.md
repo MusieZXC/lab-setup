@@ -1,46 +1,46 @@
-\# Enterprise Home Lab Setup \& Hardening Report
+# Enterprise Home Lab Setup & Hardening Report
 
-\*\*Author:\*\* Musie  
+**Author:** Musie  
 
-\*\*Date:\*\* December 2026  
+**Date:** December 2026  
 
-\*\*Project Goal:\*\* Build, segment, and harden an enterprise-grade infrastructure.
-
-
-
-\---
+**Project Goal:** Build, segment, and harden an enterprise-grade infrastructure.
 
 
 
-\## 1. Physical Topology \& Hardware
+---
+
+
+
+## 1. Physical Topology & Hardware
 
 This portfolio project details the installation of a secure enterprise network. The architecture utilizes hardware-level routing, virtualized services, and edge firewall protections.
 
 
 
-\### Physical Inventory
+### Physical Inventory
 
-\*   \*\*Edge Firewall:\*\* StormShield SN210
+*   **Edge Firewall:** StormShield SN210
 
-\*   \*\*Core Router:\*\* Cisco 2811
+*   **Core Router:** Cisco 2811
 
-\*   \*\*Access Switch:\*\* Cisco Catalyst 3560 Series PoE-48
+*   **Access Switch:** Cisco Catalyst 3560 Series PoE-48
 
-\*   \*\*Hypervisor Server:\*\* HPE Server with Proxmox VE
+*   **Hypervisor Server:** HPE Server with Proxmox VE
 
-\*   \*\*Wireless Access Point:\*\* Ruckus R610 AP
+*   **Wireless Access Point:** Ruckus R610 AP
 
-\*   \*\*Cabling:\*\* RJ45 Cat 6 Cables
+*   **Cabling:** RJ45 Cat 6 Cables
 
-\*   \*\*Admin Access:\*\* 3 Physical PCs
-
-
-
-\---
+*   **Admin Access:** 3 Physical PCs
 
 
 
-\## 2. Logical Network Segmentation (VLANs)
+---
+
+
+
+## 2. Logical Network Segmentation (VLANs)
 
 The network is split into distinct virtual local area networks to limit exposure and contain threats.
 
@@ -50,27 +50,27 @@ The network is split into distinct virtual local area networks to limit exposure
 
 | :--- | :--- | :--- | :--- |
 
-| \*\*VLAN 10\*\* | 192.168.10.0/24 | 192.168.10.1 | Management (Hosts, AP, Cisco CLI) |
+| **VLAN 10** | 192.168.10.0/24 | 192.168.10.1 | Management (Hosts, AP, Cisco CLI) |
 
-| \*\*VLAN 20\*\* | 192.168.20.0/24 | 192.168.20.1 | Production Servers (Web, Windows, Storage) |
+| **VLAN 20** | 192.168.20.0/24 | 192.168.20.1 | Production Servers (Web, Windows, Storage) |
 
-| \*\*VLAN 30\*\* | 192.168.30.0/24 | 192.168.30.1 | Pen Testing Sandboxed Zone (Kali Linux) |
+| **VLAN 30** | 192.168.30.0/24 | 192.168.30.1 | Pen Testing Sandboxed Zone (Kali Linux) |
 
-| \*\*VLAN 40\*\* | 192.168.40.0/24 | 192.168.40.1 | Wireless Users (Ruckus AP Clients) |
+| **VLAN 40** | 192.168.40.0/24 | 192.168.40.1 | Wireless Users (Ruckus AP Clients) |
 
-| \*\*VLAN 999\*\*| None | None | Blackhole Zone (Disabled unused ports) |
-
-
-
-\---
+| **VLAN 999**| None | None | Blackhole Zone (Disabled unused ports) |
 
 
 
-\## 3. Switch \& Router Configuration
+---
 
 
 
-\### Phase A: Switch Configuration (Cisco 3560)
+## 3. Switch & Router Configuration
+
+
+
+### Phase A: Switch Configuration (Cisco 3560)
 
 These commands define virtual networks on the switch and create the trunk uplink:
 
@@ -96,19 +96,19 @@ exit
 
 vlan 30
 
-&#x20;name Kali\_PenTest
+&#x20;name Kali_PenTest
 
 exit
 
 vlan 40
 
-&#x20;name WiFi\_Clients
+&#x20;name WiFi_Clients
 
 exit
 
 vlan 999
 
-&#x20;name Blackhole\_Unused
+&#x20;name Blackhole_Unused
 
 exit
 
@@ -136,7 +136,7 @@ interface gigabitethernet 0/1
 
 
 
-\### Phase B: Router-on-a-Stick (Cisco 2811)
+### Phase B: Router-on-a-Stick (Cisco 2811)
 
 These commands build logical gateways and dynamic IP addressing pools:
 
@@ -194,7 +194,7 @@ interface fastethernet 0/0.40
 
 ip dhcp excluded-address 192.168.10.1 192.168.10.10
 
-ip dhcp pool VLAN10\_MGMT
+ip dhcp pool VLAN10_MGMT
 
 &#x20;network 192.168.10.0 255.255.255.0
 
@@ -208,11 +208,11 @@ ip dhcp pool VLAN10\_MGMT
 
 
 
-\---
+---
 
 
 
-\## 4. Edge Security \& Gateway (StormShield SN210)
+## 4. Edge Security & Gateway (StormShield SN210)
 
 We configure static routing and network address translation to secure the boundary.
 
@@ -242,17 +242,17 @@ CONFIG FILTER ACTIVATE
 
 
 
-\---
+---
 
 
 
-\## 5. Hypervisor (Proxmox VE) \& VM Networking
+## 5. Hypervisor (Proxmox VE) & VM Networking
 
 We enable the Proxmox bridge to securely parse VLAN tags directly to virtual workloads.
 
 
 
-\### Host Network file (`/etc/network/interfaces`):
+### Host Network file (`/etc/network/interfaces`):
 
 ```text
 
@@ -274,17 +274,17 @@ iface vmbr0 inet manual
 
 
 
-\### Applying VM Tags:
+### Applying VM Tags:
 
 ```bash
 
-\# Tag Production Windows Server VM
+# Tag Production Windows Server VM
 
 qm set 100 --net0 virtio,bridge=vmbr0,tag=20
 
 
 
-\# Tag Kali Linux PenTesting VM
+# Tag Kali Linux PenTesting VM
 
 qm set 103 --net0 virtio,bridge=vmbr0,tag=30
 
@@ -292,15 +292,15 @@ qm set 103 --net0 virtio,bridge=vmbr0,tag=30
 
 
 
-\---
+---
 
 
 
-\## 6. Security Hardening Measures
+## 6. Security Hardening Measures
 
 
 
-\### Switch Port Security \& Spoofing Prevention
+### Switch Port Security & Spoofing Prevention
 
 We shut down all unused switch interfaces and lock dynamic ARP bindings.
 
@@ -340,13 +340,13 @@ ip arp inspection vlan 10,20,30,40
 
 
 
-\### Secure SSH \& Console Access
+### Secure SSH & Console Access
 
 Enforce credential updates and disable plaintext communication protocols.
 
 ```text
 
-\# Cisco IOS SSH Setup
+# Cisco IOS SSH Setup
 
 ip domain-name homelab.local
 
@@ -360,7 +360,7 @@ enable secret StrongEnablePassword123!
 
 
 
-\# Disable Proxmox Password Logins (/etc/ssh/sshd\_config)
+# Disable Proxmox Password Logins (/etc/ssh/sshd_config)
 
 PasswordAuthentication no
 
@@ -370,21 +370,21 @@ PermitRootLogin prohibit-password
 
 
 
-\### NFS Storage Hardening
+### NFS Storage Hardening
 
 Configure the file system to downgrade client root actions using squash configurations.
 
 ```text
 
-\# /etc/exports
+# /etc/exports
 
-/mnt/shared\_storage 192.168.20.0/24(rw,sync,root\_squash,no\_all\_squash)
+/mnt/shared_storage 192.168.20.0/24(rw,sync,root_squash,no_all_squash)
 
 ```
 
 
 
-\## 7. Device Access \& Password Configurations
+## 7. Device Access & Password Configurations
 
 
 
@@ -392,7 +392,7 @@ We configure strong administrative passwords across all physical and virtual ass
 
 
 
-\### A. Cisco Switch \& Router (Cisco IOS)
+### A. Cisco Switch & Router (Cisco IOS)
 
 Secure privileged execution, physical console access, and remote SSH lines:
 
@@ -404,13 +404,13 @@ configure terminal
 
 
 
-\# 1. Privileged Mode Password
+# 1. Privileged Mode Password
 
 enable secret MyStrongSecretPass123!
 
 
 
-\# 2. Console Port Password
+# 2. Console Port Password
 
 line console 0
 
@@ -422,7 +422,7 @@ exit
 
 
 
-\# 3. Remote VTY Lines Password
+# 3. Remote VTY Lines Password
 
 line vty 0 15
 
@@ -436,7 +436,7 @@ exit
 
 
 
-\### B. Stormshield SN210 Firewall
+### B. Stormshield SN210 Firewall
 
 Change the default factory administrative account password:
 
@@ -450,7 +450,7 @@ CONFIG ADMIN ACTIVATE
 
 
 
-\### C. Proxmox VE Host (HPE Server)
+### C. Proxmox VE Host (HPE Server)
 
 Secure the hypervisor root system account:
 
@@ -462,7 +462,7 @@ passwd root
 
 
 
-\### D. Ruckus R610 Access Point
+### D. Ruckus R610 Access Point
 
 Override default wireless controller credentials:
 
@@ -482,19 +482,19 @@ end
 
 
 
-\### E. Linux Virtual Machines (Ubuntu Web \& Storage)
+### E. Linux Virtual Machines (Ubuntu Web & Storage)
 
 Update the active local user and administrative root passwords:
 
 ```bash
 
-\# Update current active user
+# Update current active user
 
 passwd
 
 
 
-\# Update root account
+# Update root account
 
 sudo passwd root
 
@@ -502,7 +502,7 @@ sudo passwd root
 
 
 
-\### F. Windows Server VM
+### F. Windows Server VM
 
 Reset the built-in local administrator credentials using Command Prompt:
 
